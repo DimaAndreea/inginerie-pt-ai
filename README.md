@@ -39,5 +39,3 @@ pip install -r requirements.txt
 python scripts/01_download.py   # descarcă și filtrează arhiva openFDA (~1,8 GB)
 python scripts/02_clean.py      # curăță, deduplică, verifică -> data/processed/
 ```
-
-Datele mari nu sunt în repo (vezi `.gitignore`).
