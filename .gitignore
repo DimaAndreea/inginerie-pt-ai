@@ -1,0 +1,13 @@
+# Datele mari NU se urca pe GitHub (se regenereaza cu scripturile din scripts/)
+data/raw/
+data/interim/
+data/processed/
+*.parquet
+*.zip
+*.part
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
