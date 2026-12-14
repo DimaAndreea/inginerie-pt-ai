@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Verificare manuală – 50 de prospecte</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; margin: 0; color: #1f2937; background: #f8fafc; }
+  header { position: sticky; top: 0; background: #0f766e; color: #fff; padding: 10px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; z-index: 2; }
+  header h1 { font-size: 18px; margin: 0; flex: 1; }
+  header button, header select { font-size: 14px; padding: 6px 10px; border-radius: 6px; border: 0; cursor: pointer; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px 20px 80px; }
+  .help { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-size: 14px; }
+  .help li { margin: 3px 0; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; }
+  .meta { display: grid; grid-template-columns: 170px 1fr; gap: 4px 12px; font-size: 14px; margin-bottom: 12px; }
+  .meta b { color: #6b7280; font-weight: 600; }
+  .warn { color: #b45309; font-weight: 600; }
+  a.dm { display: inline-block; background: #e5572e; color: #fff; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-weight: 600; margin: 4px 0 12px; }
+  details { border-top: 1px solid #eef2f7; padding: 6px 0; }
+  summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+  summary span { color: #6b7280; font-weight: 400; }
+  .txt { white-space: pre-wrap; font-size: 13px; line-height: 1.45; background: #f9fafb; padding: 8px 10px; border-radius: 6px; max-height: 360px; overflow: auto; }
+  .checks { margin-top: 16px; border-top: 2px solid #0f766e; padding-top: 12px; }
+  .q { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px dashed #e5e7eb; font-size: 14px; }
+  .q small { display: block; color: #6b7280; }
+  .q label { margin-left: 10px; cursor: pointer; }
+  textarea { width: 100%; min-height: 60px; font: inherit; font-size: 14px; margin-top: 8px; }
+  .nav { display: flex; justify-content: space-between; margin-top: 14px; }
+  .nav button { font-size: 15px; padding: 8px 16px; border-radius: 6px; border: 1px solid #0f766e; background: #fff; color: #0f766e; cursor: pointer; }
+  #progress { font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Verificare manuală: prospectul nostru vs DailyMed</h1>
+  <select id="jump"></select>
+  <span id="progress"></span>
+  <button id="csv">Descarcă CSV</button>
+</header>
+<main>
+  <div class="help">
+    <b>Cum verifici un prospect</b> (~10 min):
+    <ol>
+      <li>Apasă butonul portocaliu: se deschide prospectul original pe DailyMed.</li>
+      <li>Compară cu textul nostru de mai jos (deschide secțiunile pe rând).</li>
+      <li>Răspunde la cele 4 întrebări și scrie la observații orice problemă (ce secțiune, ce lipsește).</li>
+    </ol>
+    Dacă versiunea de pe DailyMed e mai nouă decât a noastră, diferențele de conținut sunt normale: notează doar „versiune nouă”.
+    Răspunsurile se salvează automat în acest browser. La final apasă <b>Descarcă CSV</b> și pune fișierul în <code>verificare_manuala/</code>.
+  </div>
+  <div class="card" id="card"></div>
+  <div class="nav"><button id="prev">← Anterior</button><button id="next">Următor →</button></div>
+</main>
+<script>
+const ITEMS = __DATA__;
+const COLUMNS = __COLUMNS__;
+const ROWS = __ROWS__;
+const KEY = "verificare_50_v1";
+const QUESTIONS = [
+  ["drug_corect", "Substanța activă (drug) e corectă?", "Aceeași cu cea din „Active ingredient” pe DailyMed."],
+  ["sectiuni_complete", "Secțiunile sunt toate și complete?", "Nu lipsește nicio secțiune importantă pentru pacient și niciun text nu e tăiat."],
+  ["text_corect", "Textul e pus corect pe secțiuni?", "Nu e amestecat între secțiuni; fără bucăți de tabel stricate sau gunoi."],
+  ["homeopat_corect", "Marcajul homeopat e corect?", "La noi: is_homeopathic. Pe DailyMed scrie „HOMEOPATHIC” sau diluții ca 6X, 30C."],
+];
+let answers = JSON.parse(localStorage.getItem(KEY) || "{}");
+let i = 0;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const save = () => { localStorage.setItem(KEY, JSON.stringify(answers)); progress(); };
+const done = it => QUESTIONS.every(q => (answers[it.set_id] || {})[q[0]]);
+
+function progress() {
+  const n = ITEMS.filter(done).length;
+  document.getElementById("progress").textContent = `${n} / ${ITEMS.length} verificate`;
+  const sel = document.getElementById("jump");
+  sel.innerHTML = ITEMS.map((it, k) => `<option value="${k}" ${k === i ? "selected" : ""}>${done(it) ? "✓" : "·"} ${it.nr}. ${esc(it.drug).slice(0, 40)}</option>`).join("");
+}
+
+function render() {
+  const it = ITEMS[i], a = answers[it.set_id] || {};
+  const newer = it.versiune_noastra && it.versiune_dailymed && it.versiune_noastra !== it.versiune_dailymed;
+  let h = `<h2 style="margin-top:0">${it.nr}. ${esc(it.brand_name)} <span style="color:#6b7280;font-weight:400">(${esc(it.drug)})</span></h2>
+  <div class="meta">
+    <b>Producător</b><span>${esc(it.manufacturer)}</span>
+    <b>Tip</b><span>${esc(it.product_type)}</span>
+    <b>is_homeopathic (la noi)</b><span>${esc(it.is_homeopathic)}</span>
+    <b>Titlu pe DailyMed</b><span>${esc(it.titlu_dailymed)}</span>
+    <b>Versiune noi / DailyMed</b><span class="${newer ? "warn" : ""}">${esc(it.versiune_noastra)} / ${esc(it.versiune_dailymed)}${newer ? " (DailyMed are o versiune mai nouă)" : ""}</span>
+  </div>
+  <a class="dm" href="${esc(it.url)}" target="_blank" rel="noopener">Deschide pe DailyMed ↗</a>
+  <div><b style="font-size:14px">Textul nostru (${it.sections.length} secțiuni):</b></div>`;
+  for (const [name, text] of it.sections)
+    h += `<details><summary>${esc(name)} <span>(${text.length} caractere)</span></summary><div class="txt">${esc(text)}</div></details>`;
+  h += `<div class="checks">`;
+  for (const [key, label, hint] of QUESTIONS) {
+    h += `<div class="q"><div>${label}<small>${hint}</small></div><div>` +
+      ["da", "nu"].map(v => `<label><input type="radio" name="${key}" value="${v}" ${a[key] === v ? "checked" : ""}> ${v}</label>`).join("") +
+      `</div></div>`;
+  }
+  h += `<textarea id="obs" placeholder="Observații (ex.: lipsește secțiunea Drug Interactions; text tăiat la Warnings; versiune nouă)">${esc(a.observatii || "")}</textarea></div>`;
+  const card = document.getElementById("card");
+  card.innerHTML = h;
+  card.querySelectorAll("input[type=radio]").forEach(r => r.onchange = () => {
+    (answers[it.set_id] ||= {})[r.name] = r.value; save();
+  });
+  card.querySelector("#obs").oninput = e => { (answers[it.set_id] ||= {}).observatii = e.target.value; save(); };
+  progress();
+  window.scrollTo(0, 0);
+}
+
+function csvCell(v) { v = String(v ?? ""); return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }
+document.getElementById("csv").onclick = () => {
+  const lines = [COLUMNS.join(",")];
+  for (const row of ROWS) {
+    const a = answers[row.set_id] || {};
+    lines.push(COLUMNS.map(c => csvCell(a[c] !== undefined ? a[c] : row[c])).join(","));
+  }
+  const blob = new Blob(["﻿" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "checklist_50_completat.csv";
+  link.click();
+};
+document.getElementById("prev").onclick = () => { if (i > 0) { i--; render(); } };
+document.getElementById("next").onclick = () => { if (i < ITEMS.length - 1) { i++; render(); } };
+document.getElementById("jump").onchange = e => { i = +e.target.value; render(); };
+render();
+</script>
+</body>
+</html>

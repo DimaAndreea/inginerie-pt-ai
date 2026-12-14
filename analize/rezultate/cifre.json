@@ -1,0 +1,228 @@
+{
+ "01_statistici_generale": {
+  "randuri": 151960,
+  "coloane": 84,
+  "set_id unic": true,
+  "pe tip (2.2)": {
+   "Rx (fara homeopate)": "15581 (10.25%)",
+   "Rx homeopate": "130 (0.09%)",
+   "OTC (fara homeopate)": "9045 (5.95%)",
+   "OTC homeopate": "5897 (3.88%)",
+   "suplimente": "121307 (79.83%)",
+   "total": "151960 (100.0%)"
+  },
+  "medicamente": 30653,
+  "Rx total / OTC total": "15711 / 14942",
+  "homeopate (medicamente)": "6027 (19.7%)",
+  "medicamente fara homeopate": 24626,
+  "valori drug distincte (cu / fara homeopate)": "5002 / 1753",
+  "combinatii: medicamente / suplimente": "24.3% / 61.3%",
+  "lungime mediana (caractere): medicamente / suplimente": "7267 / 1252",
+  "flag_very_long: medicamente / suplimente": "307 / 1214",
+  "flag_few_sections: medicamente / suplimente": "69 / 415",
+  "ani medicamente": "2010-2026, 79.4% din 2024 incoace",
+  "ani suplimente": "2011-2025, 70.5% din 2020 incoace",
+  "suplimente % din total": "79.8%"
+ },
+ "02_pasi_filtrare": {
+  "medicamente": {
+   "toata baza openFDA": 262909,
+   "- fara metadate openFDA": -181836,
+   "- neumane": -18,
+   "= cu metadate, uz uman": 81055,
+   "- neorale": -37744,
+   "= administrare orala": 43311,
+   "- fara text pentru pacient": -941,
+   "= cu informatii pt. pacient": 42370,
+   "- copii identice comasate": -11717,
+   "= final": 30653
+  },
+  "suplimente": {
+   "toata baza DSLD": 214780,
+   "- retrase de pe piata": -92821,
+   "- fara Supplement Facts": -10,
+   "= pe piata, cu Supplement Facts": 121949,
+   "- fara text": 0,
+   "= cu informatii utile": 121949,
+   "- copii identice comasate": -642,
+   "= final": 121307
+  },
+  "grupuri de copii: medicamente / suplimente": "4441 / 502",
+  "cifrele se leaga": {
+   "medicamente: 262.909 - scoase = 43.311": "OK",
+   "medicamente: 43.311 - goale = 42.370": "OK",
+   "medicamente: 42.370 - copii = 30.653": "OK",
+   "suplimente: 214.780 - scoase = 121.949": "OK",
+   "suplimente: 121.949 - copii = 121.307": "OK"
+  }
+ },
+ "03_verificari_automate": {
+  "medicamente: verificari salvate de 02_clean.py": {
+   "fiecare set_id apare exact o data in rezultat": true,
+   "niciun medicament (drug) nu a disparut la deduplicare": true,
+   "niciun nume comercial nu s-a pierdut": true,
+   "niciun producator nu s-a pierdut": true,
+   "nicio lista de ingrediente (alergeni) nu s-a pierdut": true,
+   "2000 copii verificate aleator au text identic cu randul pastrat": true
+  },
+  "suplimente: verificari salvate de 04_clean_supplements.py": {
+   "fiecare set_id apare exact o data in rezultat": true,
+   "niciun supliment (drug) nu a disparut la deduplicare": true,
+   "niciun nume de produs nu s-a pierdut": true,
+   "niciun producator nu s-a pierdut": true,
+   "nicio lista de ingrediente (alergeni) nu s-a pierdut": true,
+   "niciun avertisment despre medicamente nu s-a pierdut": true,
+   "2000 copii verificate aleator au text identic cu randul pastrat": true
+  },
+  "refacut independent: medicamente": {
+   "randuri pastrate": 30653,
+   "coduri in listele de copii": 11717,
+   "total coduri dupa comasare": 42370,
+   "prospecte inainte de comasare": 42370,
+   "fiecare apare exact o data": true,
+   "suma n_copies == inainte": true
+  },
+  "refacut independent: suplimente": {
+   "randuri pastrate": 121307,
+   "coduri in listele de copii": 642,
+   "total coduri dupa comasare": 121949,
+   "prospecte inainte de comasare": 121949,
+   "fiecare apare exact o data": true,
+   "suma n_copies == inainte": true
+  },
+  "suplimente: etichete in grupuri de copii (verificarea 7 le ia pe toate, nu 2.000)": 1144
+ },
+ "04_aproape_duplicate": {
+  "varianta veche (doar warnings)": {
+   "prospecte in grupuri": 13917,
+   "grupuri": 4178,
+   "copii in plus": 9739
+  },
+  "varianta corecta (warnings + warnings_and_cautions)": {
+   "prospecte in grupuri": 13141,
+   "grupuri": 4068,
+   "copii in plus": 9073
+  }
+ },
+ "05_homeopate": {
+  "marcate homeopate": "6027 (19.7% din medicamente)",
+  "marcate, pe tip": {
+   "HUMAN OTC DRUG": 5897,
+   "HUMAN PRESCRIPTION DRUG": 130
+  },
+  "marcate doar prin dilutie (fara cuvantul homeopathic/HPUS)": 1984,
+  "NEmarcate cu 'pellets' (candidati, prea larg)": 422,
+  "  limita de sus: + 'dissolve' / 'under the tongue'": 281,
+  "  limita de jos: substanta nu apare la prospecte obisnuite": 155,
+  "  exemple de medicamente reale printre candidati": {
+   "omeprazole": 78,
+   "venlafaxine": 63,
+   "doxycycline": 7,
+   "lansoprazole": 7,
+   "dibasic": 6
+  },
+  "cele 941 de prospecte goale eliminate: de la Hahnemann": 821,
+  "cele 941: producatori homeopati cunoscuti (Hahnemann, Boiron, Washington)": 823
+ },
+ "06_esantion_homeopate": {
+  "esantion": 45,
+  "din care aleator dintre marcate": 30,
+  "din care marcate doar prin dilutie": 15,
+  "fisier de completat": "analize\\rezultate\\verificare_homeopate_45.csv"
+ },
+ "07_prospecte_fara_metadate": {
+  "prospecte salvate din scanare": 53588,
+  "par orale dupa text": 53524,
+  "  - homeopate": 4920,
+  "  - suplimente": 492,
+  "= par medicamente orale": 48112,
+  "  din care cu 'Rx only' / cu 'Drug Facts' (OTC)": "12221 / 3812",
+  "unice (fara copii identice)": 30819,
+  "actualizate 2024-2026: pierdute / setul nostru": "23.5% / 79.4%",
+  "exemple (aleator)": [
+   "diltiazem hydrochloride diltiazem hydroc",
+   "hydroxyzine pamoate hydroxyzine pamoate ",
+   "Hepar sulfuris Sinus Hepar sulfuris Sinu",
+   "Tamsulosin Hydrochloride Tamsulosin Hydr",
+   "Tussin Cough Gels Dextromethorphan HBr D",
+   "Donepezil Hydrochloride Donepezil Hydroc"
+  ]
+ },
+ "08_rx_fara_interactiuni": {
+  "Rx total": 15711,
+  "Rx cu drug_interactions": "13515 (86.0%)",
+  "Rx fara drug_interactions": 2196,
+  "  au sectiunea precautions": 1698,
+  "  in precautions scrie despre interactiuni ('interact')": 1223,
+  "  restul": 973,
+  "    homeopate Rx": 130,
+  "    pomenesc interactiuni in warnings (nehomeopate)": 51,
+  "    nu am gasit nimic despre interactiuni": 792,
+  "an median al versiunii (fara drug_interactions / cu)": "2025 / 2025"
+ },
+ "09_trimiteri_ramase": {
+  "scapare 1: liste care incep cu capitol intreg, ex. ( 4, 8.7 )": "3781 prospecte (12.3%), 8474 aparitii",
+  "scapare 2: greseli de spatiere, ex. ( 2 .6, 4 , 5.1 )": "140 prospecte (0.5%), 191 aparitii",
+  "oricare dintre ele": "3873 prospecte (12.6%)",
+  "intentionat: fraze [see ...]": "11950 (39.0%)",
+  "intentionat: numere de sub-capitol (2.1 Recommended ...)": "10339 (33.7%)"
+ },
+ "10_suplimente": {
+  "etichete": 121307,
+  "mentioneaza medicamente (generic)": "57373 (47.3%)",
+  "numesc un medicament sau o clasa": "9403 (7.75%)",
+  "clasele cele mai numite": {
+   "warfarin / anticoagulants": "3911 (3.2%)",
+   "MAO inhibitors": "2202 (1.8%)",
+   "stimulants": "1528 (1.3%)",
+   "antidepressants / SSRIs": "1181 (1.0%)",
+   "aspirin / NSAIDs": "812 (0.7%)",
+   "caffeine / other caffeine sources": "631 (0.5%)",
+   "diabetes medication / insulin": "581 (0.5%)",
+   "sedatives / sleep medication": "451 (0.4%)"
+  },
+  "anticoagulante: spun 'consult/ask doctor' / spun 'do not take/use'": "3388 / 670 (din 3911)",
+  "pomenesc isotretinoin / Accutane": 8,
+  "boxed_warning (doar avertismentul de fier)": "3160 (2.6%)",
+  "fara substanta activa (flag_no_active_ingredient)": 514,
+  "calorii in tabelul Supplement Facts / in lista de substante active": "27638 / 0",
+  "sodiu in lista de substante active": 15524,
+  "  sodiu: cantitate mediana (mg) / sub 20 mg": "45 / 38.7%",
+  "cale de administrare in date": {
+   "ORAL": 121307
+  },
+  "instructiuni pentru piele / aromaterapie (nu sunt orale)": 282,
+  "contin vitamina A (substanta activa)": 9629,
+  "indications_and_usage completat": 0
+ },
+ "11_acoperire_sectiuni": {
+  "perechi Rx / OTC (%)": {
+   "contraindications": "Rx 98.0 / OTC 0.2 / supl. 0.0",
+   "do_not_use": "Rx 0.0 / OTC 39.6 / supl. 0.0",
+   "drug_interactions": "Rx 86.0 / OTC 0.1 / supl. 47.3",
+   "ask_doctor_or_pharmacist": "Rx 0.0 / OTC 33.0 / supl. 0.0",
+   "warnings_and_cautions": "Rx 66.4 / OTC 0.2 / supl. 0.0",
+   "warnings": "Rx 31.0 / OTC 84.6 / supl. 90.8",
+   "indications_and_usage": "Rx 99.3 / OTC 99.7 / supl. 0.0"
+  },
+  "sectiuni completate la suplimente (din 32)": 12,
+  "tabel complet": "rezultate/acoperire_sectiuni.csv"
+ },
+ "12_exemplu_accutane": {
+  "prospecte isotretinoin in dataset": 17,
+  "1. MEDICAMENT": {
+   "produs": "ACCUTANE (JG Pharma Inc.), HUMAN PRESCRIPTION DRUG, versiune 20260130",
+   "drug_interactions, fraza despre vitamina A": "Drug Interactions Vitamin A: Because of the relationship of Accutane to vitamin A, patients should be advised against taking vitamin supplements containing vitamin A to avoid additive toxic effects.",
+   "sursa": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5b524a51-a16b-496e-b764-11c98c479c36"
+  },
+  "2. SUPLIMENT": {
+   "produs": "Flintstones Complete (Bayer HealthCare LLC), DSLD 239522",
+   "Supplement Facts, randul cu vitamina A": "Vitamin A (as Beta-Carotene) 400 mcg (67% DV)",
+   "grupuri tinta": "Children 4 or More Years of Age | Adult (18 - 50 Years) | Sugar Free | Children more than 1 but less than 4",
+   "ce spune eticheta despre medicamente": "If pregnant, breast-feeding, taking medication, or have any medical condition ask a health professional before use.",
+   "sursa": "https://dsld.od.nih.gov/label/239522"
+  },
+  "3. CONCLUZIE": "prospectul da regula (fara suplimente cu vitamina A), eticheta da faptul (contine vitamina A); avertismentul concret apare doar combinand cele doua surse",
+  "alte suplimente cu vitamina A in dataset": 9629
+ }
+}

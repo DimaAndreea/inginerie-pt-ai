@@ -113,7 +113,16 @@ bucăți mai mici pentru RAG).
 numele substanței arată ca al unui medicament real. De exemplu, *Glonoinum 9C* apare cu
 `drug = nitroglycerin`. La extragerea interacțiunilor le excludem, ca să nu producă alarme
 false. Am verificat manual 45 de prospecte marcate, alese aleator: toate erau homeopate.
-Detecția nu e completă: ~422 de prospecte nemarcate au „pellets” în dozaj și par tot homeopate.
+**Detecția nu e completă.** Unele homeopate nu scriu „homeopathic”, „HPUS” sau o diluție, deci nu
+sunt marcate. Estimăm **~150–280**:
+- 422 de prospecte nemarcate conțin „pellets”, dar printre ele sunt și medicamente reale cu granule
+  în capsulă (omeprazol, doxiciclină, venlafaxină);
+- **limita de sus:** 281 scriu și „dissolve” / „under the tongue”, forma tipică a granulelor homeopate;
+- **limita de jos:** 155 au o substanță care nu apare niciodată ca medicament obișnuit
+  (ex. graphite, arsenic trioxide).
+
+Cifra exactă se poate obține din categoria oficială de pe DailyMed („UNAPPROVED HOMEOPATHIC”);
+rămâne ca pas următor.
 
 ### F. Verificări automate
 
@@ -146,8 +155,9 @@ apar în principal la Rx. De aceea nicio secțiune, în afară de indicații și
 - Rămân aproape-duplicate: ~9.700 de prospecte au aceleași indicații, doză și avertismente ca
   un alt prospect cu aceeași substanță, dar diferă în alte secțiuni.
 - La prospectele OTC rămân titluri de secțiune în text (ex. `USE(S)`, `STOP USE AND ASK DOCTOR`).
-- 2.196 de prospecte Rx nu au secțiunea `drug_interactions` (la 1.698 dintre ele, interacțiunile
-  sunt în `precautions`).
+- 2.196 de prospecte Rx nu au secțiunea `drug_interactions`. La 1.223 dintre ele, interacțiunile
+  sunt în `precautions` (format vechi de prospect, unde „Drug Interactions” e un sub-capitol din
+  PRECAUTIONS); alte 51 le menționează în `warnings`.
 - **Prospecte reale pierdute la filtrul „fără bloc `openfda`”:** din cele 181.836, ~48.100 par
   medicamente orale (după text), adică ~30.800 de prospecte unice. Cel mai probabil sunt produse
   care nu mai au cod NDC activ. Nu le-am inclus: lipsesc tipul, calea de administrare și
