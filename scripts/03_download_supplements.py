@@ -340,7 +340,7 @@ def find_zip(path):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
+    ap = argparse.ArgumentParser(description="Descarcare etichete de suplimente din NIH DSLD")
     ap.add_argument("--zip", help="arhiva DSLD JSON (implicit: ultimul .zip din data/raw/dsld/)")
     ap.add_argument("--api-query", help="foloseste API-ul DSLD pentru un subset (ex. creatine)")
     ap.add_argument("--api-max", type=int, default=1000, help="max. etichete din API")
