@@ -39,3 +39,17 @@ pip install -r requirements.txt
 python scripts/01_download.py   # descarcă și filtrează arhiva openFDA (~1,8 GB)
 python scripts/02_clean.py      # curăță, deduplică, verifică -> data/processed/
 ```
+
+
+## Exemplu de utilizare
+
+`examples/usage_example.py` caută într-un medicament și într-un supliment ce spun etichetele
+despre interacțiuni și arată ce substanțe se suprapun. Fără argumente rulează scenariul
+din prezentare (Accutane + Flintstones Complete):
+
+```bash
+python examples/usage_example.py
+python examples/usage_example.py warfarin "Ginkgo"     # alt medicament și alt supliment
+```
+
+Scriptul folosește reguli pe text, nu un model AI, și nu înlocuiește un medic sau un farmacist.
