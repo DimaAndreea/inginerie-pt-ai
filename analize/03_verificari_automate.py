@@ -1,4 +1,4 @@
-"""Verificarile automate din scripturile de curatare (datasheet 4.2; anexa, slide-urile 16-17).
+"""Verificarile automate din scripturile de curatare (datasheet 4.2).
 
 1. Afiseaza rezultatul celor 6 (medicamente) si 7 (suplimente) verificari, asa cum
    le-au salvat 02_clean.py si 04_clean_supplements.py.

@@ -1,4 +1,4 @@
-"""Prospecte orale pierdute pentru ca nu au metadate openFDA (datasheet 6; slide 12).
+"""Prospecte orale pierdute pentru ca nu au metadate openFDA (datasheet 6).
 
 openFDA nu adauga blocul `openfda` (tip, cale de administrare, substanta) la
 181.836 de prospecte, iar 01_download.py le elimina. Ca sa estimam cate ne-ar fi
@@ -9,7 +9,7 @@ interesat, citim textul lor si aplicam reguli pe cuvinte:
 
 Rezultatul e o ESTIMARE: regulile nu au fost verificate de mana.
 
-Implicit foloseste data/interim/no_openfda_candidates.parquet (salvat pe 12 dec.).
+Implicit foloseste data/interim/no_openfda_candidates.parquet (salvat de o rulare anterioara cu --scan).
 Cu --scan reface scanarea din arhivele brute (data/raw/openfda_label, ~10 min).
 
 Ruleaza: python analize/07_prospecte_fara_metadate.py [--scan]
@@ -39,7 +39,7 @@ OTC = re.compile(r"drug facts", re.I)
 
 
 def scan_raw():
-    """Aceeasi scanare ca pe 12 dec.: citeste toate cele 14 arhive si salveaza candidatii."""
+    """Citeste toate cele 14 arhive openFDA si salveaza candidatii."""
     import ijson
     dl = load_script("01_download.py")
     rows = []

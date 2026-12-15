@@ -1,11 +1,10 @@
-"""Ruleaza toate analizele si compara cifrele cu cele din datasheet si prezentare.
+"""Ruleaza toate analizele si compara cifrele cu cele din datasheet.
 
 Scrie:
 - rezultate/cifre.json   toate rezultatele, pe script
 - rezultate/raport.md    tabel: cifra din datasheet vs cifra calculata acum (OK / DIFERIT)
 
-Ruleaza: python analize/run_all.py          (fara scripturile care citesc arhivele brute)
-         python analize/run_all.py --full   (include 13_coduri_unii.py)
+Ruleaza: python analize/run_all.py
 """
 import importlib.util
 import json
@@ -20,10 +19,9 @@ from common import RESULTS  # noqa: E402
 
 SCRIPTS = ["01_statistici_generale", "02_pasi_filtrare", "03_verificari_automate", "04_aproape_duplicate",
            "05_homeopate", "06_esantion_homeopate", "07_prospecte_fara_metadate", "08_rx_fara_interactiuni",
-           "09_trimiteri_ramase", "10_suplimente", "11_acoperire_sectiuni", "12_exemplu_accutane"]
-SLOW = ["13_coduri_unii"]
+           "09_trimiteri_ramase", "10_suplimente", "11_acoperire_sectiuni", "12_titluri_otc"]
 
-# Cifrele scrise in datasheet (v10) si in prezentarea de 16 dec.: (unde, ce, script, cheie, valoare asteptata).
+# Cifrele din datasheet: (sectiune, ce, script, cheie din rezultat, valoare asteptata).
 # Comparatia se face pe textul rezultatului: valoarea asteptata trebuie sa apara in el.
 EXPECTED = [
     ("2.2", "total randuri", "01_statistici_generale", "randuri", "151960"),
@@ -33,35 +31,34 @@ EXPECTED = [
     ("2.2", "OTC homeopate", "01_statistici_generale", "pe tip (2.2)", "5897"),
     ("2.2", "suplimente", "01_statistici_generale", "pe tip (2.2)", "121307"),
     ("2.3", "84 de coloane", "01_statistici_generale", "coloane", "84"),
-    ("slide 9", "24.626 fara homeopate", "01_statistici_generale", "medicamente fara homeopate", "24626"),
-    ("3.4", "71% suplimente din 2020", "01_statistici_generale", "ani suplimente", "70.5%"),
-    ("2.6 / slide 9", "181.836 fara metadate", "02_pasi_filtrare", "medicamente", "-181836"),
-    ("2.6 / slide 7", "941 goale", "02_pasi_filtrare", "medicamente", "-941"),
-    ("2.5 / slide 7", "11.717 copii medicamente", "02_pasi_filtrare", "medicamente", "-11717"),
-    ("2.6", "92.821 retrase", "02_pasi_filtrare", "suplimente", "-92821"),
-    ("2.5 / slide 8", "642 copii suplimente", "02_pasi_filtrare", "suplimente", "-642"),
-    ("slide 8", "502 grupuri", "02_pasi_filtrare", "grupuri de copii: medicamente / suplimente", "/ 502"),
-    ("4.2 / slide 17", "1.144 etichete in grupuri", "03_verificari_automate",
+    ("3.4", "~70% din suplimente din 2020 incoace", "01_statistici_generale", "ani suplimente", "70.5%"),
+    ("2.6", "181.836 fara metadate openFDA", "02_pasi_filtrare", "medicamente", "-181836"),
+    ("2.6", "941 fara informatii pentru pacient", "02_pasi_filtrare", "medicamente", "-941"),
+    ("2.5", "11.717 copii comasate (medicamente)", "02_pasi_filtrare", "medicamente", "-11717"),
+    ("2.6", "92.821 suplimente retrase", "02_pasi_filtrare", "suplimente", "-92821"),
+    ("2.5", "642 copii comasate (suplimente)", "02_pasi_filtrare", "suplimente", "-642"),
+    ("4.2", "1.144 etichete in grupuri de copii", "03_verificari_automate",
      "suplimente: etichete in grupuri de copii (verificarea 7 le ia pe toate, nu 2.000)", "1144"),
-    ("6 / slide 12", "~9.700 aproape-duplicate", "04_aproape_duplicate",
-     "varianta corecta (warnings + warnings_and_cautions)", "97xx (~9.700)"),
-    ("6 / slide 9", "6.027 homeopate", "05_homeopate", "marcate homeopate", "6027"),
-    ("6", "limita de sus homeopate nemarcate ~280", "05_homeopate",
-     "  limita de sus: + 'dissolve' / 'under the tongue'", "28"),
-    ("6", "limita de jos homeopate nemarcate ~150", "05_homeopate",
-     "  limita de jos: substanta nu apare la prospecte obisnuite", "15"),
-    ("6 / slide 12", "~30.800 prospecte orale fara metadate", "07_prospecte_fara_metadate",
+    ("4.2", "45 de homeopate marcate, toate confirmate pe DailyMed", "06_esantion_homeopate",
+     "homeopate confirmate pe DailyMed", "45/45"),
+    ("6", "~9.100 aproape-duplicate", "04_aproape_duplicate", "aproape-duplicate", "9073"),
+    ("6", "6.027 homeopate marcate", "05_homeopate", "marcate homeopate", "6027"),
+    ("4.2 / 6", "~315 homeopate cu dilutie scrisa cu litera mica", "05_homeopate",
+     "A. NEmarcate cu dilutie scrisa cu litera mica (6x, 30c)", "316"),
+    ("6", "~450-540 homeopate nemarcate", "05_homeopate", "total nemarcate A + B (fara dubluri)", "455-536"),
+    ("6", "~30.800 prospecte orale fara metadate", "07_prospecte_fara_metadate",
      "unice (fara copii identice)", "308"),
-    ("6 / slide 12", "2.196 Rx fara drug_interactions", "08_rx_fara_interactiuni", "Rx fara drug_interactions", "2196"),
+    ("6", "2.196 Rx fara drug_interactions", "08_rx_fara_interactiuni", "Rx fara drug_interactions", "2196"),
     ("6", "1.223 au interactiunile in precautions", "08_rx_fara_interactiuni",
      "  in precautions scrie despre interactiuni ('interact')", "1223"),
     ("6", "3.873 prospecte cu trimiteri ramase", "09_trimiteri_ramase", "oricare dintre ele", "3873"),
-    ("6 / slide 8", "7,8% numesc un medicament", "10_suplimente", "numesc un medicament sau o clasa", "7.75%"),
-    ("slide 8", "47% mentioneaza medicamente", "10_suplimente", "mentioneaza medicamente (generic)", "57373"),
-    ("slide 8", "3.911 anticoagulante", "10_suplimente", "clasele cele mai numite", "3911"),
-    ("6 / slide 12", "sodiu 15.524", "10_suplimente", "sodiu in lista de substante active", "15524"),
-    ("6", "~200-300 suplimente pentru piele / aromaterapie", "10_suplimente",
-     "instructiuni pentru piele / aromaterapie (nu sunt orale)", "2"),
+    ("6", "7,8% numesc un medicament sau o clasa", "10_suplimente", "numesc un medicament sau o clasa", "7.75%"),
+    ("6", "sodiu in lista de substante active: 15.524", "10_suplimente",
+     "sodiu in lista de substante active", "15524"),
+    ("6", "282 de suplimente pentru piele / aromaterapie", "10_suplimente",
+     "instructiuni pentru piele / aromaterapie (nu sunt orale)", "282"),
+    ("6", "cel putin ~1.300 OTC cu titluri ramase (8,6%)", "12_titluri_otc",
+     "OTC cu macar o sectiune care incepe cu un titlu (limita de jos)", "1289"),
 ]
 
 
@@ -73,7 +70,7 @@ def load(name):
 
 
 def main():
-    names = SCRIPTS + (SLOW if "--full" in sys.argv else [])
+    names = SCRIPTS
     results = {}
     for name in names:
         t = time.time()
@@ -85,7 +82,7 @@ def main():
                                         encoding="utf-8")
 
     lines = [f"# Cifre verificate ({date.today()})", "",
-             "Generat de `analize/run_all.py`. Fiecare rand: cifra din datasheet / prezentare si ce "
+             "Generat de `analize/run_all.py`. Fiecare rand: cifra din datasheet si ce "
              "calculeaza acum scriptul indicat.", "",
              "| Unde | Ce | Asteptat | Calculat acum | Script | |", "|---|---|---|---|---|---|"]
     bad = 0

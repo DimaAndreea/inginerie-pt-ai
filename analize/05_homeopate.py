@@ -1,15 +1,16 @@
-"""Produse homeopate: cate sunt marcate si cate scapa nemarcate (datasheet 6; slide 12).
+"""Produse homeopate: cate sunt marcate si cate scapa nemarcate (datasheet 6).
 
 Marcarea (is_homeopathic) e facuta de 02_clean.py: textul contine "homeopathic",
-"HPUS" sau o dilutie ca 6X / 30C.
+"HPUS" sau o dilutie scrisa cu litera mare (6X, 30C).
 
-Estimarea celor nemarcate (~150-280):
-- candidati: prospecte NEmarcate care scriu "pellet(s)" in modul de administrare
-  (granulele sunt forma tipica a homeopatelor). Printre ei sunt si medicamente
-  reale cu granule in capsula (omeprazol, doxiciclina...), deci e prea mult;
-- limita de sus: candidatii care scriu si "dissolve" / "under the tongue";
-- limita de jos: candidatii a caror substanta (drug) nu apare deloc la
-  prospectele nehomeopate fara "pellets" (deci nu e un medicament obisnuit).
+Prospectele homeopate nemarcate au doua cauze:
+A. dilutia e scrisa cu litera mica (6x, 30c), pe care regula din 02_clean.py nu o
+   recunoaste. Le numaram direct in lista de ingrediente active.
+B. granule ("pellets") fara niciun alt semn de homeopat. Printre prospectele cu
+   "pellets" sunt si medicamente reale (omeprazol, venlafaxina), deci dam doua limite:
+   - de sus: scriu si "dissolve" / "under the tongue" / "sublingual";
+   - de jos: substanta lor nu apare la niciun prospect nehomeopat fara "pellets".
+Totalul A + B se calculeaza fara a numara de doua ori prospectele din ambele grupe.
 
 Ruleaza: python analize/05_homeopate.py
 """
@@ -21,6 +22,7 @@ from common import PROCESSED, drugs, flag, pct, show
 
 PELLETS = r"(?i)\bpellets?\b"
 UNDER_TONGUE = r"(?i)dissolv|under the tongue|sublingual"
+LOWER_POTENCY = r"\b\d+\s?(?:x|c|ch|ck|lm)\b"   # aceeasi regula ca in 02_clean.py, dar cu litere mici
 
 
 def run():
@@ -37,6 +39,9 @@ def run():
     # "medicament obisnuit" = prospect nehomeopat, fara "pellets"
     usual_drugs = set(d.loc[~pellets & ~homeo, "drug"])
     lower = cand[~cand.drug.isin(usual_drugs)]
+    low_potency = ~homeo & d.active_ingredient.fillna("").str.contains(LOWER_POTENCY)
+    in_upper = d.index.isin(upper.index)
+    in_lower = d.index.isin(lower.index)
 
     removed = pd.read_csv(PROCESSED / "removed_empty.csv")
     removed_homeo = removed.manufacturer_name.fillna("").str.contains("Hahnemann|Boiron|Washington Homeopathic",
@@ -45,10 +50,12 @@ def run():
         "marcate homeopate": f"{int(homeo.sum())} ({pct(homeo.sum(), len(d))}% din medicamente)",
         "marcate, pe tip": d[homeo].product_type.value_counts().to_dict(),
         "marcate doar prin dilutie (fara cuvantul homeopathic/HPUS)": int((homeo & ~words).sum()),
-        "NEmarcate cu 'pellets' (candidati, prea larg)": len(cand),
+        "A. NEmarcate cu dilutie scrisa cu litera mica (6x, 30c)": int(low_potency.sum()),
+        "B. NEmarcate cu 'pellets' (candidati, prea larg)": len(cand),
         "  limita de sus: + 'dissolve' / 'under the tongue'": len(upper),
         "  limita de jos: substanta nu apare la prospecte obisnuite": len(lower),
         "  exemple de medicamente reale printre candidati": cand.drug.value_counts().head(5).to_dict(),
+        "total nemarcate A + B (fara dubluri)": f"{int((low_potency | in_lower).sum())}-{int((low_potency | in_upper).sum())}",
         "cele 941 de prospecte goale eliminate: de la Hahnemann": int(
             removed.manufacturer_name.fillna("").str.contains("Hahnemann").sum()),
         "cele 941: producatori homeopati cunoscuti (Hahnemann, Boiron, Washington)": int(removed_homeo.sum()),

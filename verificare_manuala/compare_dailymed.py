@@ -41,6 +41,9 @@ LOINC = {
     "68498-5": "patient_medication_information", "42230-3": "spl_patient_package_insert",
     "42231-1": "spl_medguide", "44425-7": "storage_and_handling",
 }
+# titluri de sectiune OTC scrise ca text la inceputul sectiunii (ex. "Active ingredient (in each tablet)")
+HEADING_RE = re.compile(r"^\s*(?:active ingredients?|inactive ingredients?|purposes?|uses?|warnings?|directions"
+                        r"|other information|indications and usage)\s*:?", re.I)
 OK = 0.90  # sectiune "la fel" daca >= 90% din textul DailyMed se regaseste la noi
 
 
@@ -77,6 +80,8 @@ def sections(root):
             title = sec.find("v3:title", NS)
             if title is not None:  # titlul sectiunii il scoatem si noi la curatare
                 text = text.replace(" ".join(title.itertext()), " ", 1)
+            # unele prospecte OTC scriu titlul ca paragraf obisnuit, nu ca <title>
+            text = HEADING_RE.sub(" ", text, count=1)
             out[field] = out.get(field, "") + " " + text
     return out
 

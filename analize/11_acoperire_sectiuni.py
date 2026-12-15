@@ -1,4 +1,4 @@
-"""Ce procent din prospecte / etichete are fiecare sectiune (anexa, slide-urile 14-15).
+"""Ce procent din prospecte / etichete are fiecare sectiune (prezentare, anexa).
 
 Rx si OTC sunt aratate separat: au formate diferite (ex. contraindicatiile sunt
 in `contraindications` la Rx si in `do_not_use` la OTC).

@@ -1,4 +1,4 @@
-"""Pasii de filtrare si curatare (graficele de pe slide-urile 9-10, datasheet 2.6).
+"""Pasii de filtrare si curatare (datasheet 2.6).
 
 Citeste statisticile salvate de scripturile 01-04 si verifica daca cifrele se
 leaga intre ele (ce intra = ce iese + ce s-a scos).

@@ -1,4 +1,4 @@
-"""Prospecte Rx fara sectiunea drug_interactions (datasheet 6; slide 12).
+"""Prospecte Rx fara sectiunea drug_interactions (datasheet 6).
 
 Prospectele in format vechi nu au capitol separat "Drug Interactions": e un
 sub-capitol din PRECAUTIONS, deci textul a ajuns in coloana `precautions`.

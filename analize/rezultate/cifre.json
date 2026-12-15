@@ -93,12 +93,7 @@
   "suplimente: etichete in grupuri de copii (verificarea 7 le ia pe toate, nu 2.000)": 1144
  },
  "04_aproape_duplicate": {
-  "varianta veche (doar warnings)": {
-   "prospecte in grupuri": 13917,
-   "grupuri": 4178,
-   "copii in plus": 9739
-  },
-  "varianta corecta (warnings + warnings_and_cautions)": {
+  "aproape-duplicate": {
    "prospecte in grupuri": 13141,
    "grupuri": 4068,
    "copii in plus": 9073
@@ -111,7 +106,8 @@
    "HUMAN PRESCRIPTION DRUG": 130
   },
   "marcate doar prin dilutie (fara cuvantul homeopathic/HPUS)": 1984,
-  "NEmarcate cu 'pellets' (candidati, prea larg)": 422,
+  "A. NEmarcate cu dilutie scrisa cu litera mica (6x, 30c)": 316,
+  "B. NEmarcate cu 'pellets' (candidati, prea larg)": 422,
   "  limita de sus: + 'dissolve' / 'under the tongue'": 281,
   "  limita de jos: substanta nu apare la prospecte obisnuite": 155,
   "  exemple de medicamente reale printre candidati": {
@@ -121,6 +117,7 @@
    "lansoprazole": 7,
    "dibasic": 6
   },
+  "total nemarcate A + B (fara dubluri)": "455-536",
   "cele 941 de prospecte goale eliminate: de la Hahnemann": 821,
   "cele 941: producatori homeopati cunoscuti (Hahnemann, Boiron, Washington)": 823
  },
@@ -128,7 +125,10 @@
   "esantion": 45,
   "din care aleator dintre marcate": 30,
   "din care marcate doar prin dilutie": 15,
-  "fisier de completat": "analize\\rezultate\\verificare_homeopate_45.csv"
+  "homeopate confirmate pe DailyMed": "45/45",
+  "categorii DailyMed": {
+   "unapproved homeopathic": 45
+  }
  },
  "07_prospecte_fara_metadate": {
   "prospecte salvate din scanare": 53588,
@@ -208,21 +208,22 @@
   "sectiuni completate la suplimente (din 32)": 12,
   "tabel complet": "rezultate/acoperire_sectiuni.csv"
  },
- "12_exemplu_accutane": {
-  "prospecte isotretinoin in dataset": 17,
-  "1. MEDICAMENT": {
-   "produs": "ACCUTANE (JG Pharma Inc.), HUMAN PRESCRIPTION DRUG, versiune 20260130",
-   "drug_interactions, fraza despre vitamina A": "Drug Interactions Vitamin A: Because of the relationship of Accutane to vitamin A, patients should be advised against taking vitamin supplements containing vitamin A to avoid additive toxic effects.",
-   "sursa": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=5b524a51-a16b-496e-b764-11c98c479c36"
+ "12_titluri_otc": {
+  "prospecte OTC": 14942,
+  "OTC cu macar o sectiune care incepe cu un titlu (limita de jos)": "1289 (8.6%)",
+  "pe sectiune": {
+   "indications_and_usage": 313,
+   "purpose": 917,
+   "dosage_and_administration": 18,
+   "warnings": 28,
+   "storage_and_handling": 183,
+   "inactive_ingredient": 17,
+   "active_ingredient": 176
   },
-  "2. SUPLIMENT": {
-   "produs": "Flintstones Complete (Bayer HealthCare LLC), DSLD 239522",
-   "Supplement Facts, randul cu vitamina A": "Vitamin A (as Beta-Carotene) 400 mcg (67% DV)",
-   "grupuri tinta": "Children 4 or More Years of Age | Adult (18 - 50 Years) | Sugar Free | Children more than 1 but less than 4",
-   "ce spune eticheta despre medicamente": "If pregnant, breast-feeding, taking medication, or have any medical condition ask a health professional before use.",
-   "sursa": "https://dsld.od.nih.gov/label/239522"
-  },
-  "3. CONCLUZIE": "prospectul da regula (fara suplimente cu vitamina A), eticheta da faptul (contine vitamina A); avertismentul concret apare doar combinand cele doua surse",
-  "alte suplimente cu vitamina A in dataset": 9629
+  "exemple": [
+   "purpose: USES For the temporary relief of symptoms related to athletic training",
+   "indications_and_usage: USE(S) temporarily: reduces fever relieves minor aches and pains due t",
+   "storage_and_handling: OTHER INFORMATION store at room temperature"
+  ]
  }
 }

@@ -1,4 +1,4 @@
-"""Suplimente: interactiuni, sodiu, calorii, cai de administrare (datasheet 2.6, 3.2, 6; slide 8).
+"""Suplimente: interactiuni, sodiu, calorii, cai de administrare (datasheet 2.6, 3.2, 6).
 
 Ruleaza: python analize/10_suplimente.py
 """

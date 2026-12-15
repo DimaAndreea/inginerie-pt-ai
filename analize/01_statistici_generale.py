@@ -1,4 +1,4 @@
-"""Statistici generale ale setului final (datasheet 2.2, 2.3, 3.4; slide-urile 9-10).
+"""Statistici generale ale setului final (datasheet 2.2, 2.3, 3.4).
 
 Ruleaza: python analize/01_statistici_generale.py
 """
