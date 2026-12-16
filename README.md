@@ -14,7 +14,7 @@
 
 ## Documentație
 
-- [Datasheet](docs/datasheet.md)
+- [Datasheet](<docs/Datasheet 16 dec.pdf>)
 - [Propunerea datasetului](docs/data-proposal.md) 
 - [Raport de colectare și curățare](docs/cleaning-report.md)
 - [Eșantion de date](data/sample/sample.jsonl) 
